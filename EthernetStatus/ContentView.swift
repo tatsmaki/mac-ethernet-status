@@ -1,32 +1,66 @@
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject private var networkManager = NetworkManager()
+    @State private var isEthernetEnabled = true
+    
     var body: some View {
         VStack(spacing: 12) {
             HStack {
                 Text("Ethernet")
                     .font(.headline)
                 Spacer()
-            }
+                Toggle("", isOn: $isEthernetEnabled)
+                    .toggleStyle(SwitchToggleStyle())
+                    .onChange(of: isEthernetEnabled) { newValue in
+                        networkManager.toggleFirstInterface(enabled: newValue)
+                    }
+                    .onAppear {
+                        // Sync toggle state with actual interface state
+                        isEthernetEnabled = networkManager.firstInterface?.isConnected ?? false
+                    }
+                    .onChange(of: networkManager.firstInterface?.isConnected) { newValue in
+                        // Update toggle state when interface state changes
+                        if let connected = newValue {
+                            isEthernetEnabled = connected
+                        }
+                    }
+            }.padding(.horizontal, 8)
             
             Divider()
 
-            Button("Network Settings...") {
-                openNetworkSettings()
-            }
-            Button("Quit") {
-                NSApplication.shared.terminate(nil)
+            VStack(spacing: 0) {
+                Button("Network Settings...") {
+                    openNetworkSettings()
+                }
+                .buttonStyle(MenuButton())
+                
+                Button("Quit") {
+                    NSApplication.shared.terminate(nil)
+                }
+                .buttonStyle(MenuButton())
             }
 
             VStack(alignment: .leading, spacing: 8) {
+                
+                HStack {
+                    Text("IP Address:")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Text(networkManager.firstInterface?.ipAddress ?? "No IP")
+                        .font(.subheadline)
+                        .foregroundColor(.primary)
+                }
+                
                 HStack {
                     Text("Status:")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                     Spacer()
-                    Text("Connected")
+                    Text(networkManager.firstInterface?.isConnected == true ? "Connected" : "Disconnected")
                         .font(.subheadline)
-                        .foregroundColor(.green)
+                        .foregroundColor(networkManager.firstInterface?.isConnected == true ? .green : .red)
                 }
                 
                 HStack {
@@ -34,28 +68,21 @@ struct ContentView: View {
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                     Spacer()
-                    Text("en0")
-                        .font(.subheadline)
-                }
-                
-                HStack {
-                    Text("IP Address:")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    Text("192.168.1.100")
+                    Text(networkManager.firstInterface?.displayName ?? "None")
                         .font(.subheadline)
                         .foregroundColor(.primary)
                 }
             }
         }
         .padding()
-        .frame(width: 280, height: 180)
+        .frame(width: 280, height: 220)
     }
     
     private func openNetworkSettings() {
-        let url = URL(string: "x-apple.systempreferences:com.apple.preference.network")!
-        NSWorkspace.shared.open(url)
+        // Applescript: tell application "System Preferences" to get anchors of current pane
+        let prefsURL = URL(string: "x-apple.systempreferences:com.apple.Network-Settings.extension?Ethernet")!
+        
+        NSWorkspace.shared.open(prefsURL)
     }
 }
 
