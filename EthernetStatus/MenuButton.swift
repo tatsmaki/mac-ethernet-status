@@ -2,14 +2,19 @@ import SwiftUI
 
 struct MenuButton: ButtonStyle {
     @State private var isHovered = false
+    let height: CGFloat
+    
+    init(height: CGFloat = 24) {
+        self.height = height
+    }
     
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 13, weight: .regular))
-            .foregroundColor(.white)
+            .foregroundColor(.primary)
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: 24)
+            .frame(height: height)
             .background(
                 Group {
                     if isHovered {
@@ -23,14 +28,10 @@ struct MenuButton: ButtonStyle {
                     }
                 }
             )
-            // .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
-            // .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
             .onHover { hovering in
                 withAnimation(.easeInOut(duration: 0.15)) {
                     isHovered = hovering
                 }
             }
-            // .padding(.horizontal, 0)
-            // .padding(.vertical, 0)
     }
 }

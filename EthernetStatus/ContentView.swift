@@ -2,31 +2,52 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var networkManager = NetworkManager()
-    @State private var isEthernetEnabled = true
+    
+    // Computed property to determine if Ethernet is enabled based on active interfaces
+    private var isEthernetEnabled: Bool {
+        return networkManager.interfaces.contains { $0.isConnected }
+    }
     
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 4) {
             HStack {
                 Text("Ethernet")
                     .font(.headline)
+                    .foregroundColor(.primary)
                 Spacer()
-                Toggle("", isOn: $isEthernetEnabled)
+                Toggle("", isOn: .constant(isEthernetEnabled))
+                    .disabled(true)
                     .toggleStyle(SwitchToggleStyle())
-                    .onChange(of: isEthernetEnabled) { newValue in
-                        networkManager.toggleFirstInterface(enabled: newValue)
-                    }
-                    .onAppear {
-                        // Sync toggle state with actual interface state
-                        isEthernetEnabled = networkManager.firstInterface?.isConnected ?? false
-                    }
-                    .onChange(of: networkManager.firstInterface?.isConnected) { newValue in
-                        // Update toggle state when interface state changes
-                        if let connected = newValue {
-                            isEthernetEnabled = connected
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Connections")
+                    .font(.headline)
+                    .fontWeight(.bold)
+                    .foregroundColor(.gray.opacity(0.9))
+                    .padding(.horizontal, 6)
+                ForEach(Array(networkManager.interfaces.enumerated()), id: \.offset) { index, interface in
+                    Button {
+                        
+                    } label: {
+                        HStack {
+                            Image(systemName: "network")
+                                .foregroundColor(.white)
+                                .frame(width: 28, height: 28)
+                                .background(Circle().fill(interface.isConnected ? Color.blue : Color.gray.opacity(0.3)))
+                            Text("\(interface.name) - \(interface.port)")
                         }
                     }
-            }.padding(.horizontal, 8)
-            
+                    .buttonStyle(MenuButton(height: 32))
+                   .disabled(true)
+                }
+            }
+            .padding(.vertical, 4)
+
             Divider()
 
             VStack(spacing: 0) {
@@ -40,42 +61,10 @@ struct ContentView: View {
                 }
                 .buttonStyle(MenuButton())
             }
-
-            VStack(alignment: .leading, spacing: 8) {
-                
-                HStack {
-                    Text("IP Address:")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    Text(networkManager.firstInterface?.ipAddress ?? "No IP")
-                        .font(.subheadline)
-                        .foregroundColor(.primary)
-                }
-                
-                HStack {
-                    Text("Status:")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    Text(networkManager.firstInterface?.isConnected == true ? "Connected" : "Disconnected")
-                        .font(.subheadline)
-                        .foregroundColor(networkManager.firstInterface?.isConnected == true ? .green : .red)
-                }
-                
-                HStack {
-                    Text("Interface:")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    Text(networkManager.firstInterface?.displayName ?? "None")
-                        .font(.subheadline)
-                        .foregroundColor(.primary)
-                }
-            }
         }
-        .padding()
-        .frame(width: 280, height: 220)
+        .padding(.horizontal,4)
+        .padding(.vertical,4)
+        .frame(width: 320)
     }
     
     private func openNetworkSettings() {
