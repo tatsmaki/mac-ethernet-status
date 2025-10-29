@@ -19,6 +19,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         popover?.contentSize = NSSize(width: 300, height: 200)
         popover?.behavior = .transient
         popover?.contentViewController = NSHostingController(rootView: ContentView())
+        popover?.setValue(true, forKeyPath: "shouldHideAnchor")
         
         Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
             self?.checkConnectionStatus()
@@ -62,7 +63,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
             current = interface.ifa_next
         }
-        
+
         if isConnected {
             button.contentTintColor = nil
             button.appearsDisabled = false
@@ -72,12 +73,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     @objc func togglePopover() {
-        guard let popover = popover, let statusBarButton = statusBarItem?.button else { return }
+        guard let popover = popover, let statusBarButton = statusBarItem?.button else {
+            return
+        }
         
         if popover.isShown {
             popover.performClose(nil)
         } else {
             popover.show(relativeTo: statusBarButton.bounds, of: statusBarButton, preferredEdge: .minY)
+            popover.contentViewController?.view.window?.makeKey()
         }
     }
 }
