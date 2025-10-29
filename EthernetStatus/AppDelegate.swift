@@ -16,7 +16,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         
         popover = NSPopover()
-        popover?.contentSize = NSSize(width: 300, height: 200)
+        popover?.contentSize = NSSize(width: 300, height: NSView.noIntrinsicMetric)
         popover?.behavior = .transient
         popover?.contentViewController = NSHostingController(rootView: ContentView())
         popover?.setValue(true, forKeyPath: "shouldHideAnchor")
@@ -82,6 +82,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             popover.show(relativeTo: statusBarButton.bounds, of: statusBarButton, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
+
+            DispatchQueue.main.async {
+                if let window = self.popover?.contentViewController?.view.window {
+                    let buttonFrame = statusBarButton.convert(statusBarButton.bounds, to: nil)
+
+                    if let screenFrame = statusBarButton.window?.convertToScreen(buttonFrame) {
+                        let popoverHeight = window.frame.height
+                        let x = screenFrame.minX - 22
+                        let y = screenFrame.minY - popoverHeight + 14
+                        
+                        window.setFrameOrigin(NSPoint(x: x, y: y))
+                    }
+                }
+            }
         }
     }
 }
