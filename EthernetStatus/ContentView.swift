@@ -5,7 +5,7 @@ struct ContentView: View {
     
     // Computed property to determine if Ethernet is enabled based on active interfaces
     private var isEthernetEnabled: Bool {
-        return networkManager.interfaces.contains { $0.isConnected }
+        return networkManager.interfaces.contains { $0.isActive }
     }
     
     var body: some View {
@@ -38,8 +38,8 @@ struct ContentView: View {
                             Image(systemName: "network")
                                 .foregroundColor(.white)
                                 .frame(width: 28, height: 28)
-                                .background(Circle().fill(interface.isConnected ? Color.blue : Color.gray.opacity(0.3)))
-                            Text("\(interface.name) - \(interface.port)")
+                                .background(Circle().fill(interface.isActive ? Color.blue : Color.gray.opacity(0.3)))
+                            Text("\(interface.name)")
                         }
                     }
                     .buttonStyle(MenuButton(height: 32))
